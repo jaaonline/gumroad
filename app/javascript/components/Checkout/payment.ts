@@ -1,5 +1,4 @@
 import { enableMapSet, produce } from "immer";
-import { groupBy } from "lodash-es";
 import * as React from "react";
 
 import { getSurcharges, SurchargesResponse } from "$app/data/customer_surcharge";
@@ -198,9 +197,7 @@ export function computeTipForPrice(state: State, price: number, permalink: strin
 
 function computeTipForFreeCart(state: State, permalink?: string): number {
   if (state.tip.type !== "fixed" || !state.tip.amount) return 0;
-  // TODO (techdebt): Replace lodash `groupBy` with https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy
-  // when project upgrades to https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-7.html#support-for---target-es2024-and---lib-es2024
-  const creatorGroups = groupBy(state.products, (product) => product.creator.id);
+  const creatorGroups = Object.groupBy(state.products, (product) => product.creator.id);
   if (Object.values(creatorGroups).some((products) => products[0]?.permalink === permalink)) {
     return Math.round(state.tip.amount / Object.keys(creatorGroups).length);
   }
